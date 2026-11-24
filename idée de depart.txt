@@ -1,0 +1,3 @@
+Je veux un modèle 3D à imprimer qui vient se mettre autour d'une ampoule, qu'on plaque contre le mur, et que la lumière qui passe par les trous du cache affiche une forme de dragon sur le mur.
+
+Je pense qu'au lieu de partir directement sur la génération du modèle, on devrait faire un générateur qui part d'une image en noir et blanc et qui vient "trouer" pour faire le modèle qui affiche l'image. L'utilisateur fourni l'image à trouver et le modèle 3d du cache de base, et ça va faire les trous dans le modèle pour avoir la version final. Pour les tests le modèle de départ sera un simple cube.

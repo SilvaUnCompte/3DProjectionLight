@@ -1,0 +1,22 @@
+{
+  "name": "3d-projection-light",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cuts holes in a lampshade so a point light projects a black and white image on a wall.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "d3-contour": "^4.0.2",
+    "lil-gui": "^0.21.0",
+    "manifold-3d": "^3.5.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
