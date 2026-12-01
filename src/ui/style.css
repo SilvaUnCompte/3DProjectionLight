@@ -1,0 +1,91 @@
+:root {
+  --accent: #ffb347;
+  --panel: #16171b;
+  --panel-dark: #0e0f12;
+}
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #202020; font-family: system-ui, sans-serif; }
+
+#status, #mask {
+  position: fixed;
+  left: 12px;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px #0008;
+}
+#status { bottom: 12px; padding: 8px 12px; background: #16171bdd; color: #e6e6e6; font-size: 13px; }
+#mask { top: 12px; width: 160px; background: #000; border: 1px solid #ffffff22; }
+
+/* lil-gui injects its own stylesheet and defines its variables on every .lil-gui element: `body` wins over it. */
+body .lil-gui {
+  --width: 340px;
+  --background-color: var(--panel);
+  --title-background-color: var(--panel-dark);
+  --title-text-color: #f2f2f2;
+  --text-color: #d8d8dc;
+  --widget-color: #272930;
+  --hover-color: #32353d;
+  --focus-color: #3c4049;
+  --number-color: var(--accent);
+  --string-color: var(--accent);
+  --font-size: 12px;
+  --input-font-size: 12px;
+  --widget-height: 22px;
+  --padding: 6px;
+  --spacing: 4px;
+  --name-width: 40%;
+  --widget-border-radius: 5px;
+  --slider-knob-width: 3px;
+  --folder-indent: 0px;
+}
+
+body .lil-gui.lil-root {
+  top: 12px;
+  right: 12px;
+  max-height: calc(100vh - 24px) !important;
+  overflow-y: auto;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px #000a;
+}
+
+body .lil-gui.lil-root > .lil-title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; padding: 4px 10px; }
+
+body .lil-gui .lil-gui > .lil-title {
+  margin-top: 4px;
+  border-left: 3px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+body .lil-gui .lil-controller { padding: 0 10px; }
+body .lil-gui .lil-controller.lil-function button { border-radius: var(--widget-border-radius); }
+body .lil-gui .lil-controller.primary button { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+body .lil-gui .lil-controller.primary button:hover { filter: brightness(1.1); }
+
+body .lil-gui .stepper { display: flex; flex-direction: column; margin-left: 4px; gap: 1px; }
+body .lil-gui .stepper button {
+  width: 18px;
+  height: calc(var(--widget-height) / 2 - 0.5px);
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: var(--widget-color);
+  color: var(--text-color);
+  font-size: 7px;
+  line-height: 1;
+  cursor: pointer;
+}
+body .lil-gui .stepper button:hover { background: var(--accent); color: #1a1a1a; }
+
+body .lil-gui .dims {
+  margin: 2px 10px 10px;
+  padding: 8px;
+  border-radius: var(--widget-border-radius);
+  background: var(--panel-dark);
+  color: var(--text-color);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+body .lil-gui .dims strong { color: var(--accent); font-size: 14px; }
