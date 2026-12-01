@@ -43,16 +43,23 @@ export function placeModel(manifold, { scale = 1, rotation = [0, 0, 0], position
   ], { keepFirst: true });
 }
 
-// Rotation turning the cylinder axis (+Z) toward each socket direction.
-const SOCKET_ROTATIONS = { wall: [180, 0, 0], down: [90, 0, 0] };
-
-/** Room for the bulb: a sphere around it and a socket channel going toward the wall (-Z) or down (-Y). */
-export function bulbCavity(bulb, { radius, socketRadius, length, direction = 'wall' }) {
-  const { Manifold } = getManifold();
-  const sphere = Manifold.sphere(radius, 64);
-  const socket = chain(Manifold.cylinder(length, socketRadius, socketRadius, 64), [(m) => m.rotate(SOCKET_ROTATIONS[direction])]);
-  const cavity = Manifold.union(sphere, socket);
-  sphere.delete();
-  socket.delete();
-  return chain(cavity, [(m) => m.translate(bulb)]);
+/** Returns a Manifold `transform` matrix (column-major) mapping local X, Y, Z to `axes` and the origin to `origin`. */
+export function frameMatrix([x, y, z], origin) {
+  return [...x, 0, ...y, 0, ...z, 0, ...origin, 1];
 }
+
+/** Cylinder of `radius` starting at `start` and going `length` along the unit vector `direction`. */
+export function cylinderAlong(start, direction, length, radius) {
+  const { Manifold } = getManifold();
+  return chain(Manifold.cylinder(length, radius, radius, 64), [(m) => m.transform(frameMatrix(basisAround(direction), start))]);
+}
+
+/** Right-handed orthonormal basis whose third axis is the unit vector `z`. */
+export function basisAround(z) {
+  const helper = Math.abs(z[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const x = normalize(cross(helper, z));
+  return [x, cross(z, x), z];
+}
+
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const normalize = (v) => v.map((c) => c / Math.hypot(...v));

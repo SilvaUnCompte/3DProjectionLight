@@ -19,6 +19,14 @@ function setModel(source) {
   model = manifold;
 }
 
+/** Plain mesh data of a manifold, which is deleted. */
+function toMesh(manifold) {
+  if (!manifold) return null;
+  const { vertProperties, triVerts, numProp } = manifold.getMesh();
+  manifold.delete();
+  return { vertProperties, triVerts, numProp };
+}
+
 onmessage = async ({ data }) => {
   await ready;
   try {
@@ -28,13 +36,14 @@ onmessage = async ({ data }) => {
     if (!image || !model) return postMessage({ skipped: true });
 
     const start = performance.now();
-    const { result, looseParts, wallDistance } = buildLamp(model, image, data.params);
-    const { vertProperties, triVerts, numProp } = result.getMesh();
-    result.delete();
-    postMessage(
-      { mesh: { vertProperties, triVerts, numProp }, looseParts, wallDistance, time: performance.now() - start },
-      [vertProperties.buffer, triVerts.buffer],
-    );
+    const { result, cover, looseParts, wallDistance } = buildLamp(model, image, data.params);
+    if (result.status() !== 'NoError' || result.isEmpty()) {
+      [result, cover].forEach((m) => m?.delete());
+      throw new Error('Nothing left of the shade: check the scale and the socket & wire sizes.');
+    }
+    const [mesh, coverMesh] = [result, cover].map(toMesh);
+    const buffers = [mesh, coverMesh].filter(Boolean).flatMap((m) => [m.vertProperties.buffer, m.triVerts.buffer]);
+    postMessage({ mesh, coverMesh, looseParts, wallDistance, time: performance.now() - start }, buffers);
   } catch (error) {
     postMessage({ error: error.message ?? String(error) });
   }

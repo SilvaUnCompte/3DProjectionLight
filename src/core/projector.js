@@ -19,6 +19,7 @@ import { getManifold, chain, subtractAndDelete } from './manifold.js';
  */
 export function cutProjection(shade, polygons, { bulb, wallDistance, nearDistance = 1, simplify = 0.3, solidBottom = 0 }) {
   const { CrossSection, Manifold } = getManifold();
+  if (!polygons.length) return { result: shade.translate([0, 0, 0]), looseParts: 0 }; // Copy: nothing to cut.
   const steps = [
     (c) => c.simplify(simplify),
     (c) => c.extrude(wallDistance - nearDistance, 0, 0, [nearDistance / wallDistance, nearDistance / wallDistance]),
