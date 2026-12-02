@@ -97,7 +97,7 @@ bulb.shadow.mapSize.set(2048, 2048);
 bulb.shadow.camera.near = 0.5;
 bulb.shadow.camera.far = 10000;
 bulb.shadow.bias = -0.002;
-bulb.add(new THREE.Mesh(new THREE.SphereGeometry(2), new THREE.MeshBasicMaterial({ color: 0xffff00 })));
+bulb.add(new THREE.Mesh(new THREE.SphereGeometry(2), new THREE.MeshBasicMaterial({ color: 0xffff00, toneMapped: false })));
 scene.add(bulb);
 
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: 0xeeeeee }));
@@ -289,7 +289,10 @@ function pickFile(accept, onFile) {
 // --- UI
 const gui = new GUI({ title: 'Projection light' });
 gui.add(params, 'mode', Object.keys(MODES)).name('Style').onChange(setMode);
-gui.add(actions, 'loadImage').name('Load image…');
+const imageFolder = gui.addFolder('Image');
+imageFolder.add(actions, 'loadImage').name('Load image…');
+imageFolder.add(params, 'threshold', 0, 1, 0.01).name('Threshold');
+imageFolder.add(params, 'invert').name('Invert (black = light)');
 
 const modelFolder = gui.addFolder('Shade to cut');
 modelFolder.add(actions, 'loadShade').name('Load shade (STL)…');
@@ -298,6 +301,7 @@ modelFolder.add(params, 'modelScale', 0.1, 20, 0.01).name('Scale');
 ['X', 'Y', 'Z'].forEach((axis) => modelFolder.add(params, `rot${axis}`, -180, 180, 1).name(`Rotation ${axis} (°)`));
 ['X', 'Y', 'Z'].forEach((axis) => modelFolder.add(params, `model${axis}`, -300, 300, 1).name(`Position ${axis}`));
 modelFolder.add(params, 'meshTolerance', 0, 2, 0.05).name('Mesh simplify (mm)');
+modelFolder.add(params, 'solidBottom', 0, 50, 0.5).name('Solid bottom (mm)');
 
 const wiringFolder = gui.addFolder('Socket & wire (mm)');
 wiringFolder.add(params, 'cavityRadius', 0, 100, 1).name('Bulb cavity radius');
@@ -323,10 +327,6 @@ wallFolder.add(params, 'offsetY', -1000, 1000, 1).name('Image offset Y');
 const bulbFolder = gui.addFolder('Bulb');
 bulbFolder.add(params, 'bulbLumens', 10, 3000, 10).name('Light (lm)');
 ['X', 'Y', 'Z'].forEach((axis) => bulbFolder.add(params, `bulb${axis}`, -200, 200, 0.5).name(`Position ${axis} (mm)`));
-gui.add(params, 'solidBottom', 0, 50, 0.5).name('Solid bottom (mm)');
-const imageFolder = gui.addFolder('Image');
-imageFolder.add(params, 'threshold', 0, 1, 0.01).name('Threshold');
-imageFolder.add(params, 'invert').name('Invert (black = light)');
 // Render-only settings need no new geometry.
 const RENDER_ONLY = new Set(['bulbLumens']);
 gui.onFinishChange(({ property }) => (RENDER_ONLY.has(property) ? saveParams() : generate()));
