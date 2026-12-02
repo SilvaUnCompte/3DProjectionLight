@@ -22,8 +22,13 @@ npm test      # geometry test (ray casts through the holed test cube)
   through slits in its sides, drawing the image around it on the wall. The image is centered on the bulb.
 - `solid bottom` keeps the lowest millimeters of the shade uncut (stand / foot). Rays that would leave
   through the bottom face are blocked, so keep the image out of the wedge below the shade.
-- The shade must be a closed, watertight STL around the bulb. It is centered on the bulb on load (then scale,
-  rotation, offset). A solid model works: a bulb cavity and a socket channel toward the wall are carved in it.
+- The shade must be a closed, watertight STL around the bulb. It is centered on the origin on load (then scale,
+  rotation, position); `Bulb position` moves the bulb inside it, so the holes follow the bulb. A solid model works: a bulb cavity, a socket hole and a wire hole are carved in it.
+- Socket & wire (`src/core/wiring.js`, light style): the socket hole goes `socket depth` mm from the bulb, toward the
+  wall or down. The wire hole leaves its bottom at 90°. `wire angle`: socket down, 0 = back (wall), 90 = right,
+  ±180 = front, -90 = left; socket toward the wall, 0 = down, 90 = left, ±180 = up, -90 = right.
+  `wire easy placement` cuts the material under the wire into a dovetail cover (`cover clearance`, 0.4 mm by default, all around) that slides out
+  along the wire: lay the wire, slide the cover back. The export puts the cover 10 mm beside the lamp.
 - `wall on shade back` puts the wall against the back (lowest Z) of the shade.
 - Generation runs in a Web Worker (`src/worker.js`, `src/core/lamp.js`), so the page never freezes.
 - Dark areas fully enclosed by light (e.g. an eye) become loose parts: the app warns about them. Connect every
@@ -35,3 +40,6 @@ npm test      # geometry test (ray casts through the holed test cube)
 - `public/dragon.png` is generated from a photo by `scripts/prepare_mask.py` (rotation, crease lines, auto bridges;
   `--shadow` for the shadow style).
 - The bulb is treated as a point. A real bulb blurs edges in proportion to its size.
+- Preview lighting is physical: `light (lm)` sets an isotropic bulb (candela = lm / 4π) with inverse-square falloff,
+  in a 50 lux room. The exposure is fixed (500 lux on the white wall shows light grey), so brightness differences
+  on screen follow real illuminance; absolute brightness still depends on the screen.
