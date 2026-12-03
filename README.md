@@ -1,45 +1,114 @@
 # 3D Projection Light
 
-Cuts holes in a lampshade model so that a bulb placed inside projects a black and white image on a wall.
+Give it a black and white picture, and it gives you back a lamp to 3D print. Put a bulb inside, hang it on the wall,
+and the picture shows up all around it: drawn with light escaping through holes cut in a shade you choose, or
+drawn by the shadow of a ring's rim.
+
+<p>
+  <a href="docs/images/light-style.jpg"><img src="docs/images/light-style.jpg" width="200" alt="Light style: a dragon head shade projects a dragon in light"></a>
+  <a href="docs/images/socket-and-wire.jpg"><img src="docs/images/socket-and-wire.jpg" width="200" alt="Bulb cavity, socket hole and wire slot inside the shade"></a>
+  <a href="docs/images/shadow-style.jpg"><img src="docs/images/shadow-style.jpg" width="200" alt="Shadow style: a ring on the wall casts a dragon shadow"></a>
+</p>
+
+## Getting started
 
 ```bash
 npm install
-npm run dev   # web app with live shadow preview (drop an image or an STL on the page)
-npm test      # geometry test (ray casts through the holed test cube)
+npm run dev   # then open http://localhost:5173
+npm test      # geometry tests
 ```
 
-## How it works
+There is no "generate" button: change anything and the lamp is rebuilt in the background, usually in a few seconds.
+Not sure what a setting does? Hover it, every option has a short explanation with its unit. Your settings are still
+there after a reload, and **Reset settings** brings everything back to the defaults.
 
-1. The image is traced into polygons (`d3-contour`, marching squares). White = light passes.
-2. The polygons are scaled to their real size on the wall, then extruded into a frustum whose apex is the bulb (`manifold-3d`).
-3. That frustum is subtracted from the shade. Each hole therefore follows the exact light rays.
+## How to use it
 
-## Conventions
+### Choose a style
 
-- Units are millimeters.
-- The wall is perpendicular to the Z axis, at `bulb.z - wallDistance` (behind the shade, on -Z).
-- Typical use: the shade is pressed against the wall (open back face on the wall plane) and light leaves
-  through slits in its sides, drawing the image around it on the wall. The image is centered on the bulb.
-- `solid bottom` keeps the lowest millimeters of the shade uncut (stand / foot). Rays that would leave
-  through the bottom face are blocked, so keep the image out of the wedge below the shade.
-- The shade must be a closed, watertight STL around the bulb. It is centered on the origin on load (then scale,
-  rotation, position); `Bulb position` moves the bulb inside it, so the holes follow the bulb. A solid model works: a bulb cavity, a socket hole and a wire hole are carved in it.
-- Socket & wire (`src/core/wiring.js`, light style): the socket hole goes `socket depth` mm from the bulb, toward the
-  wall or down. The wire hole leaves its bottom at 90°. `wire angle`: socket down, 0 = back (wall), 90 = right,
-  ±180 = front, -90 = left; socket toward the wall, 0 = down, 90 = left, ±180 = up, -90 = right.
-  `wire easy placement` cuts the material under the wire into a dovetail cover (`cover clearance`, 0.4 mm by default, all around) that slides out
-  along the wire: lay the wire, slide the cover back. The export puts the cover 10 mm beside the lamp.
-- `wall on shade back` puts the wall against the back (lowest Z) of the shade.
-- Generation runs in a Web Worker (`src/worker.js`, `src/core/lamp.js`), so the page never freezes.
-- Dark areas fully enclosed by light (e.g. an eye) become loose parts: the app warns about them. Connect every
-  dark detail to the background with a thin dark line (a fold, a vein, a brow...).
-- Style `light`: cuts the given shade (STL or test cube, rotatable and scalable) so the subject is drawn with light.
-- Style `shadow`: no input model. A ring is generated with its base on the wall and the bulb standing in front of
-  its rim. The rim all around is cut so its shadow draws the subject around the lamp; the rest of the wall is lit.
-  The rim height is computed so the ring can shade the whole disc inscribed in the image (`public/dragon-shadow.png`).
-- `public/dragon.png` is generated from a photo by `scripts/prepare_mask.py` (rotation, crease lines, auto bridges;
-  `--shadow` for the shadow style).
-- The bulb is treated as a point. A real bulb blurs edges in proportion to its size.
-- Preview lighting is physical: `light (lm)` sets an isotropic bulb (candela = lm / 4π) with inverse-square falloff,
-  in a 50 lux room. The exposure is fixed (500 lux on the white wall shows light grey), so brightness differences
-  on screen follow real illuminance; absolute brightness still depends on the screen.
+**Light** cuts holes in a shade you bring (or the test cube), so your subject appears in light on the wall.
+**Shadow** builds a ring that sits flat against the wall with the bulb in front of it; the rim is shaped so its
+shadow draws your subject, while the rest of the wall stays lit.
+
+### Load your picture
+
+Hit **Load image…** or just drop the file on the page. Color pictures are turned grey for you. **Threshold** decides
+where light ends and dark begins, and **Invert** swaps the two (it's set automatically from the picture's background).
+
+<p>
+  <img src="public/dragon.png" width="200" alt="Light style mask: white is light">
+  <img src="public/dragon-shadow.png" width="200" alt="Shadow style mask: white is the subject">
+</p>
+
+In light style, white is what lights up the wall. In shadow style, white is the subject's shadow.
+
+A few things make a big difference:
+
+- Any dark patch completely surrounded by light (an eye, the gap between two wings) would simply fall out of the
+  print. The status bar tells you when that happens. Connect each one to the rest with a thin dark line, like a fold
+  or a brow.
+- If the lamp stands on something, its bottom can't have holes, so keep the picture away from the area just below it.
+- `scripts/prepare_mask.py` does most of this for you from a photo on a white background: it cuts out the
+  silhouette, turns creases into dark lines and bridges the loose islands.
+
+  ```bash
+  pip install opencv-python-headless scikit-image
+  python scripts/prepare_mask.py photo.jpg public/dragon.png
+  python scripts/prepare_mask.py photo.jpg public/dragon-shadow.png --shadow
+  ```
+
+### Place the shade (light style)
+
+Load your model with **Load shade (STL)…** or drop it on the page. It has to be a closed, watertight mesh, Z up,
+in millimeters. No model yet? **Use test cube** gives you an 80 mm hollow cube to play with.
+
+Then size and turn it with **Scale**, **Rotation** and **Position** until it sits nicely around the bulb (the yellow
+dot). The orange box and the numbers under **Export STL** show the real size of what you'll print. If a big model
+feels slow, raise **Mesh simplify** a little. **Solid bottom** leaves the base untouched so it can rest on a stand.
+
+### Make room for the bulb and its wire (light style)
+
+A solid model needs space inside, so the app carves a **bulb cavity**, a **socket** hole going toward the wall or
+down (as deep as **Socket depth**, measured from the bulb), and a **wire** hole branching off at its bottom.
+
+**Wire angle** picks where the cable comes out. With the socket going down: 0 is the back, 90 the right, 180 the
+front, -90 the left. With the socket going toward the wall: 0 is down, 90 left, 180 up, -90 right.
+
+Threading a cable through a closed hole is no fun, which is what **Wire easy placement** is for. The part under the
+wire becomes a separate dovetail piece (orange in the preview): pull it out, lay the cable in its groove, slide the
+piece back in. If it's too tight once printed, give it a bit more **Cover clearance**.
+
+### Shape the ring (shadow style)
+
+Set its **Radius**, **Thickness** and how far the bulb sits in front of the wall. The rim height is worked out for
+you so its shadow covers the whole picture.
+
+### Wall and bulb
+
+Most of the time the lamp is pressed against the wall, which is what **Wall on shade back** does. Untick it if you
+want to set the **Bulb → wall distance** yourself. **Image width** and **Image offset** set how big the drawing is and
+where it lands on the wall (the grid squares are 50 mm).
+
+**Light (lm)** only affects the preview, but it behaves like a real bulb: light fades with distance and the exposure
+never adjusts itself, so what looks brighter on screen really is brighter. For reference, 800 lm is roughly an old
+60 W bulb. The bulb **Position** lets you move it inside the shade, and all the cuts follow.
+
+### Print it
+
+**Export STL** downloads `lampshade.stl`, Z up and in millimeters, ready for your slicer. If you use wire easy
+placement, the little cover piece is laid 10 mm next to the lamp so they print side by side without touching.
+
+## Under the hood
+
+The picture is traced into outlines (`d3-contour`), scaled to its real size on the wall, then stretched into a cone
+whose tip is the bulb. Subtracting that cone from the shade (`manifold-3d`) means every hole follows the light rays
+exactly.
+
+A few notes if you want to dig into the code:
+
+- Everything is in millimeters. The app works Y up and converts STL files from and to Z up. The wall faces +Z, at
+  `bulb.z - wallDistance`.
+- The heavy lifting runs in a Web Worker (`src/worker.js` → `src/core/lamp.js`), so the page never freezes.
+  `src/core/wiring.js` handles the socket, the wire and the cover; `src/ui/` holds the panel's arrows, tooltips and
+  styling.
+- The bulb is treated as a single point. A real one softens the edges a little, more so the bigger it is.
