@@ -7,6 +7,7 @@ import GUI from 'lil-gui';
 import { meshToGeometry } from './core/manifold.js';
 import { loadImageGray } from './core/imageMask.js';
 import { addSteppers } from './ui/steppers.js';
+import { addTooltips } from './ui/tooltips.js';
 import './ui/style.css';
 
 // Each style has its own setup: 'light' cuts a given shade pressed against the wall,
@@ -334,6 +335,8 @@ gui.add(actions, 'resetParams').name('Reset settings');
 gui.add(actions, 'exportStl').name('Export STL').domElement.classList.add('primary');
 const dimsEl = Object.assign(document.createElement('div'), { className: 'dims', textContent: 'No model yet' });
 gui.$children.appendChild(dimsEl);
+
+addTooltips(gui);
 
 // Arrow steps: bigger than the slider precision where fine steps would be tedious.
 addSteppers(gui, {
