@@ -34,6 +34,7 @@ shadow draws your subject, while the rest of the wall stays lit.
 
 Hit **Load image…** or just drop the file on the page. Color pictures are turned grey for you. **Threshold** decides
 where light ends and dark begins, and **Invert** swaps the two (it's set automatically from the picture's background).
+**Width on wall** and **Offset X/Y on wall** set how big the drawing is and where it lands (the grid squares are 50 mm).
 
 <p>
   <img src="public/dragon.png" width="200" alt="Light style mask: white is light">
@@ -86,8 +87,7 @@ you so its shadow covers the whole picture.
 ### Wall and bulb
 
 Most of the time the lamp is pressed against the wall, which is what **Wall on shade back** does. Untick it if you
-want to set the **Bulb → wall distance** yourself. **Image width** and **Image offset** set how big the drawing is and
-where it lands on the wall (the grid squares are 50 mm).
+want to set the **Bulb → wall distance** yourself.
 
 **Light (lm)** only affects the preview, but it behaves like a real bulb: light fades with distance and the exposure
 never adjusts itself, so what looks brighter on screen really is brighter. For reference, 800 lm is roughly an old
