@@ -20,7 +20,8 @@ npm test      # geometry tests
 
 There is no "generate" button: change anything and the lamp is rebuilt in the background, usually in a few seconds.
 Not sure what a setting does? Hover it, every option has a short explanation with its unit. Your settings are still
-there after a reload, and **Reset settings** brings everything back to the defaults.
+there after a reload, **Ctrl+Z** / **Ctrl+Y** undo and redo your changes, and **Reset settings** brings everything
+back to the defaults.
 
 ## How to use it
 

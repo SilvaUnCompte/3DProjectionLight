@@ -8,6 +8,7 @@ import { meshToGeometry } from './core/manifold.js';
 import { loadImageGray } from './core/imageMask.js';
 import { addSteppers } from './ui/steppers.js';
 import { addTooltips } from './ui/tooltips.js';
+import { History } from './ui/history.js';
 import './ui/style.css';
 
 // Each style has its own setup: 'light' cuts a given shade pressed against the wall,
@@ -223,6 +224,7 @@ function setMode(mode) {
 function resetParams() {
   localStorage.removeItem(STORAGE_KEY);
   Object.assign(params, structuredClone(DEFAULTS));
+  history.record();
   refreshPanel();
   if (imageIsSample) setImage(MODES[params.mode].sample, true);
   else generate();
@@ -240,6 +242,7 @@ async function setImage(url, isSample = false) {
   imageIsSample = isSample;
   const image = await loadImageGray(url);
   params.invert = image.lightBackground;
+  history.record();
   gui.controllersRecursive().forEach((c) => c.updateDisplay());
   maskEl.src = url;
   worker.postMessage({ image });
@@ -330,7 +333,25 @@ bulbFolder.add(params, 'bulbLumens', 10, 3000, 10).name('Light (lm)');
 ['X', 'Y', 'Z'].forEach((axis) => bulbFolder.add(params, `bulb${axis}`, -200, 200, 0.5).name(`Position ${axis} (mm)`));
 // Render-only settings need no new geometry.
 const RENDER_ONLY = new Set(['bulbLumens']);
-gui.onFinishChange(({ property }) => (RENDER_ONLY.has(property) ? saveParams() : generate()));
+gui.onFinishChange(({ property }) => {
+  history.record();
+  if (RENDER_ONLY.has(property)) saveParams();
+  else generate();
+});
+
+// Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) on the settings. Text fields keep their own undo.
+const history = new History(params, () => {
+  refreshPanel();
+  generate();
+});
+addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.target.closest?.('input, textarea')) return;
+  const key = e.key.toLowerCase();
+  if (key === 'z' && !e.shiftKey) history.undo();
+  else if (key === 'y' || (key === 'z' && e.shiftKey)) history.redo();
+  else return;
+  e.preventDefault();
+});
 gui.add(actions, 'resetParams').name('Reset settings');
 gui.add(actions, 'exportStl').name('Export STL').domElement.classList.add('primary');
 const dimsEl = Object.assign(document.createElement('div'), { className: 'dims', textContent: 'No model yet' });
