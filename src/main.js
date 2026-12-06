@@ -311,12 +311,12 @@ modelFolder.add(params, 'meshTolerance', 0, 2, 0.05).name('Mesh simplify (mm)');
 modelFolder.add(params, 'solidBottom', 0, 50, 0.5).name('Solid bottom (mm)');
 
 const wiringFolder = gui.addFolder('Socket & wire (mm)');
-wiringFolder.add(params, 'cavityRadius', 0, 100, 1).name('Bulb cavity radius');
-wiringFolder.add(params, 'socketRadius', 0, 50, 0.5).name('Socket radius');
+wiringFolder.add(params, 'cavityRadius', 1, 100, 0.1).name('Bulb cavity radius');
+wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDirection', ['wall', 'down']).name('Socket toward');
-wiringFolder.add(params, 'socketDepth', 0, 300, 1).name('Socket depth from bulb');
+wiringFolder.add(params, 'socketDepth', 0, 300, 0.1).name('Socket depth from bulb');
 wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
-wiringFolder.add(params, 'wireRadius', 0.5, 20, 0.5).name('Wire radius');
+wiringFolder.add(params, 'wireRadius', 0.5, 20, 0.1).name('Wire radius');
 wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement');
 wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance');
 
@@ -368,11 +368,11 @@ addSteppers(gui, {
   modelX: 5,
   modelY: 5,
   modelZ: 5,
-  cavityRadius: 1,
-  socketRadius: 0.5,
-  socketDepth: 5,
+  cavityRadius: 0.1,
+  socketRadius: 0.1,
+  socketDepth: 0.1,
   wireAngle: 90,
-  wireRadius: 0.5,
+  wireRadius: 0.1,
   coverClearance: 0.05,
   meshTolerance: 0.1,
   ringRadius: 5,
