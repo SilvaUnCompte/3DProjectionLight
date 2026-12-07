@@ -42,15 +42,24 @@ function ringShade(bulb, p) {
   ]);
 }
 
+/**
+ * Simplifying moves vertices by up to `tolerance`, which warps a flat base so it no longer sits on the print bed.
+ * The base is cut flat again just above the deepest the simplification could have raised it.
+ */
+function simplifyKeepingBase(manifold, tolerance, bottom) {
+  return chain(manifold.simplify(tolerance), [(m) => m.trimByPlane([0, 1, 0], bottom + tolerance)]);
+}
+
 function modelShade(model, bulb, p) {
   const placed = placeModel(model, {
     scale: p.modelScale,
     rotation: [p.rotX, p.rotY, p.rotZ],
     position: [p.modelX, p.modelY, p.modelZ],
   });
+  const bottom = placed.boundingBox().min[1];
   return chain(placed, [
     // Fewer triangles make the boolean cut much faster; the tolerance is in mm.
-    (m) => (p.meshTolerance > 0 ? m.simplify(p.meshTolerance) : m.translate([0, 0, 0])),
+    (m) => (p.meshTolerance > 0 ? simplifyKeepingBase(m, p.meshTolerance, bottom) : m.translate([0, 0, 0])),
     (m) => subtractAndDelete(m, wiringHoles(bulb, p, boundingDiagonal(m))),
   ]);
 }

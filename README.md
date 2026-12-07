@@ -66,7 +66,7 @@ in millimeters. No model yet? **Use test cube** gives you an 80 mm hollow cube t
 
 Then size and turn it with **Scale**, **Rotation** and **Position** until it sits nicely around the bulb (the yellow
 dot). The orange box and the numbers under **Export STL** show the real size of what you'll print. If a big model
-feels slow, raise **Mesh simplify** a little. **Solid bottom** leaves the base untouched so it can rest on a stand.
+feels slow, raise **Mesh simplify** a little (the base is cut flat again afterwards, so it loses that much height). **Solid bottom** leaves the base untouched so it can rest on a stand.
 
 ### Make room for the bulb and its wire (light style)
 

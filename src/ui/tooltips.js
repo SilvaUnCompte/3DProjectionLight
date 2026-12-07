@@ -11,7 +11,7 @@ export const TOOLTIPS = {
   modelScale: 'Size factor applied to the model (no unit, 1 = STL size in mm).',
   ...perAxis('rot', (axis) => `Rotation of the model around the ${axis} axis (degrees).`),
   ...perAxis('model', (axis) => `Position of the model center along ${axis} (mm). The bulb stays where it is.`),
-  meshTolerance: 'Model simplification before cutting (mm). Higher is faster but less detailed; 0 keeps the mesh as is.',
+  meshTolerance: 'Model simplification before cutting (mm). Higher is faster but less detailed; 0 keeps the mesh as is. The base is then cut flat again, lowering the model by this much.',
   solidBottom: 'Height kept uncut at the bottom of the shade, e.g. for a stand (mm).',
   cavityRadius: 'Radius of the spherical room carved around the bulb (mm).',
   socketRadius: 'Radius of the hole for the bulb socket (mm).',

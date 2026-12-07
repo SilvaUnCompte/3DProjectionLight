@@ -273,6 +273,8 @@ function exportStl() {
     cover.translate(l.max.x + COVER_GAP - c.min.x, (l.min.y + l.max.y - c.min.y - c.max.y) / 2, l.min.z - c.min.z);
   }
   const printable = new THREE.Mesh(mergeGeometries(parts));
+  printable.geometry.computeBoundingBox();
+  printable.geometry.translate(0, 0, -printable.geometry.boundingBox.min.z); // Base on the bed (Z = 0).
   const stl = new STLExporter().parse(printable, { binary: true });
   parts.forEach((g) => g.dispose());
   printable.geometry.dispose();
