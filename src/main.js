@@ -38,7 +38,7 @@ const params = {
   socketDirection: 'wall',
   socketDepth: 35,
   wireAngle: 0,
-  wireRadius: 4,
+  wireDiameter: 8,
   wireEasyPlacement: true,
   coverClearance: 0.2,
   meshTolerance: 0.5,
@@ -318,7 +318,7 @@ wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDirection', ['wall', 'down']).name('Socket toward');
 wiringFolder.add(params, 'socketDepth', 0, 300, 0.1).name('Socket depth from bulb');
 wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
-wiringFolder.add(params, 'wireRadius', 0.5, 20, 0.1).name('Wire radius');
+wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
 wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement');
 wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance');
 
@@ -374,7 +374,7 @@ addSteppers(gui, {
   socketRadius: 0.1,
   socketDepth: 0.1,
   wireAngle: 90,
-  wireRadius: 0.1,
+  wireDiameter: 0.1,
   coverClearance: 0.05,
   meshTolerance: 0.1,
   ringRadius: 5,

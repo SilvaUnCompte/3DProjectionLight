@@ -8,6 +8,7 @@ const AXES = {
 };
 const DOVETAIL = 2; // Extra half width (mm) at the top of the slot, which keeps the cover from falling out.
 const DOVETAIL_HEIGHT = 4; // Height (mm) of the slot's tapered top: steep enough to hold, gentle enough to print.
+const wireRadius = (p) => p.wireDiameter / 2;
 
 /** Unit vectors of the socket axis and of the wire, from the plain parameters. */
 export function wiringFrame(p) {
@@ -20,7 +21,7 @@ export function wiringFrame(p) {
 
 /** Center of the wire hole: its side is flush with the socket hole bottom, so the whole wire hole faces the socket. */
 function wireCenter(bulb, axis, p) {
-  const distance = Math.max(0, p.socketDepth - p.wireRadius);
+  const distance = Math.max(0, p.socketDepth - wireRadius(p));
   return bulb.map((c, i) => c + axis[i] * distance);
 }
 
@@ -33,7 +34,7 @@ export function wiringHoles(bulb, p, reach) {
   const { axis, wire } = wiringFrame(p);
   const parts = [
     chain(Manifold.sphere(p.cavityRadius, 64), [(m) => m.translate(bulb)]),
-    cylinderAlong(wireCenter(bulb, axis, p), wire, reach, p.wireRadius),
+    cylinderAlong(wireCenter(bulb, axis, p), wire, reach, wireRadius(p)),
   ];
   if (p.socketDepth > 0) parts.push(cylinderAlong(bulb, axis, p.socketDepth, p.socketRadius));
   const holes = Manifold.union(parts);
@@ -50,9 +51,9 @@ export function splitWireCover(shade, bulb, p, reach) {
   const { axis, wire } = wiringFrame(p);
   const bottom = wireCenter(bulb, axis, p);
   const depth = extentAlong(shade, bottom, axis) + 1;
-  if (depth <= p.wireRadius + 1) return { shade, cover: null };
-  const slot = dovetail(axis, wire, bottom, p.wireRadius, depth, reach, 0);
-  const coverTool = dovetail(axis, wire, bottom, p.wireRadius, depth, reach, p.coverClearance);
+  if (depth <= wireRadius(p) + 1) return { shade, cover: null };
+  const slot = dovetail(axis, wire, bottom, wireRadius(p), depth, reach, 0);
+  const coverTool = dovetail(axis, wire, bottom, wireRadius(p), depth, reach, p.coverClearance);
   const cover = shade.intersect(coverTool);
   coverTool.delete();
   return { shade: subtractAndDelete(shade, slot), cover };
@@ -61,9 +62,9 @@ export function splitWireCover(shade, bulb, p, reach) {
 // Local frame: X across the wire, Y along the socket axis (away from the bulb), Z along the wire.
 // The slot is wider at the wire (Y = 0), narrows over DOVETAIL_HEIGHT, then goes straight to the shade's outside (Y = depth).
 // The cover is the slot shrunk by `clearance` all around (sloped sides included), and starts `clearance` along the wire.
-function dovetail(axis, wire, origin, wireRadius, depth, length, clearance) {
+function dovetail(axis, wire, origin, radius, depth, length, clearance) {
   const { CrossSection } = getManifold();
-  const [top, base] = [wireRadius + DOVETAIL, wireRadius];
+  const [top, base] = [radius + DOVETAIL, radius];
   const neck = Math.min(DOVETAIL_HEIGHT, depth / 2);
   const profile = [[-top, 0], [top, 0], [base, neck], [base, depth], [-base, depth], [-base, neck]];
   return chain(new CrossSection([profile]), [

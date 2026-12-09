@@ -9,7 +9,7 @@ const params = {
   mode: 'light', wallOnBack: true, wallDistance: 40, wallWidth: 600, offsetX: 0, offsetY: 0, solidBottom: 0,
   bulbX: 0, bulbY: 0, bulbZ: 0, modelScale: 1, rotX: 0, rotY: 0, rotZ: 0, modelX: 0, modelY: 0, modelZ: 0,
   meshTolerance: 0.5, threshold: 0.5, invert: false, cavityRadius: 10, socketRadius: 8, socketDirection: 'wall',
-  socketDepth: 20, wireAngle: 0, wireRadius: 3, wireEasyPlacement: false, coverClearance: 0.4,
+  socketDepth: 20, wireAngle: 0, wireDiameter: 6, wireEasyPlacement: false, coverClearance: 0.4,
 };
 
 /** Heights (relative to the lowest point) of the vertices of the faces looking straight down. */

@@ -11,7 +11,7 @@ const params = {
   mode: 'light', wallOnBack: true, wallDistance: 40, wallWidth: 600, offsetX: 0, offsetY: 0, solidBottom: 0,
   bulbX: 0, bulbY: 0, bulbZ: 0, modelScale: 1, rotX: 0, rotY: 0, rotZ: 0, modelX: 0, modelY: 0, modelZ: 0,
   meshTolerance: 0, threshold: 0.5, invert: false, cavityRadius: 10, socketRadius: 8, socketDirection: 'down',
-  socketDepth: 20, wireAngle: 0, wireRadius: 3, wireEasyPlacement: true, coverClearance: 0.4,
+  socketDepth: 20, wireAngle: 0, wireDiameter: 6, wireEasyPlacement: true, coverClearance: 0.4,
 };
 const EPSILON = 1e-3;
 
@@ -51,7 +51,7 @@ test('wire hole reaches the outside without easy placement', async () => {
   const { result, cover } = buildLamp(solid, darkImage, { ...params, wireEasyPlacement: false });
   assert.equal(cover, null);
   // A thin rod along the wire, from the socket bottom to past the shade, hits nothing.
-  const rod = Manifold.cylinder(50, 1, 1).rotate([0, 180, 0]).translate([0, -(params.socketDepth - params.wireRadius), 0]);
+  const rod = Manifold.cylinder(50, 1, 1).rotate([0, 180, 0]).translate([0, -(params.socketDepth - params.wireDiameter / 2), 0]);
   assert.ok(result.intersect(rod).volume() < EPSILON, 'wire path is open');
   const socket = Manifold.cylinder(19, 1, 1).rotate([90, 0, 0]);
   assert.ok(result.intersect(socket).volume() < EPSILON, 'socket path is open');
