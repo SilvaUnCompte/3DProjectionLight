@@ -40,7 +40,7 @@ const params = {
   wireAngle: 0,
   wireRadius: 4,
   wireEasyPlacement: true,
-  coverClearance: 0.4,
+  coverClearance: 0.2,
   meshTolerance: 0.5,
   ringRadius: 60,
   ringThickness: 2,
