@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { initManifold, getManifold } from '../src/core/manifold.js';
 import { buildLamp } from '../src/core/lamp.js';
 import { wiringFrame } from '../src/core/wiring.js';
-import { cross } from '../src/core/shapes.js';
+import { cross, cylinderAlong, wallCube } from '../src/core/shapes.js';
 
 const SIZE = 10;
 const darkImage = { gray: new Float32Array(SIZE * SIZE), width: SIZE, height: SIZE }; // No light cut: wiring only.
@@ -78,4 +78,24 @@ test('bulb position moves the bulb and its holes inside the shade, not the shade
   assert.ok(centered.intersect(probe(-9)).volume() < EPSILON, 'cavity around the centered bulb');
   assert.ok(moved.intersect(probe(-9)).volume() > 0, 'cavity moved with the bulb');
   assert.ok(moved.intersect(probe(17)).volume() < EPSILON, 'cavity around the moved bulb');
+});
+
+test('socket holder keeps the socket size, stops at the holder stop and is attached to a hollow shade', async () => {
+  await initManifold();
+  const p = { ...params, cavityRadius: 5, wireEasyPlacement: false, bulbHolder: true, holderThickness: 2, holderStop: 12 };
+  const { result } = buildLamp(wallCube(), darkImage, p);
+  const { axis } = wiringFrame(p);
+  const outer = p.socketRadius + p.holderThickness;
+  const volumeIn = (from, length, radius) => {
+    const probe = cylinderAlong(along(axis, from), axis, length, radius);
+    const volume = result.intersect(probe).volume();
+    probe.delete();
+    return volume;
+  };
+
+  assert.equal(result.decompose().length, 1, 'the holder is attached to the shade');
+  assert.ok(volumeIn(0, p.socketDepth, p.socketRadius - 0.1) < EPSILON, 'the socket hole keeps its size');
+  assert.ok(volumeIn(0, p.holderStop - 0.1, outer + 1) < EPSILON, 'nothing between the bulb and the holder stop');
+  assert.ok(volumeIn(p.holderStop + 0.1, 1, outer - 0.1) > 0, 'the holder starts at the holder stop');
+  assert.ok(volumeIn(p.holderStop + 0.1, 1, outer + 0.1) - volumeIn(p.holderStop + 0.1, 1, outer - 0.1) > 0, 'it is thickened outward');
 });

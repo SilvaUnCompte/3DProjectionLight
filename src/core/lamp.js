@@ -1,7 +1,7 @@
 import { maskToPolygons } from './imageMask.js';
 import { cutProjection } from './projector.js';
 import { wallRing, placeModel } from './shapes.js';
-import { wiringHoles, splitWireCover } from './wiring.js';
+import { wiringHoles, splitWireCover, bulbHolder } from './wiring.js';
 import { chain, subtractAndDelete } from './manifold.js';
 
 /**
@@ -16,9 +16,13 @@ export function buildLamp(model, image, p) {
   const shade = light ? modelShade(model, bulb, p) : ringShade(bulb, p);
   const wallDistance = p.wallOnBack ? bulb[2] - shade.boundingBox().min[2] : p.wallDistance;
   const polygons = maskToPolygons(image.gray, image.width, image.height, p);
-  const { result, looseParts } = cutProjection(shade, polygons, { bulb, wallDistance, solidBottom: p.solidBottom });
+  const { result: cut, looseParts } = cutProjection(shade, polygons, { bulb, wallDistance, solidBottom: p.solidBottom });
   const reach = boundingDiagonal(shade);
+  // Added after the projection cut, so the holder stays solid.
+  const holder = light && p.bulbHolder ? bulbHolder(shade, bulb, p, reach) : null;
   shade.delete();
+  const result = holder ? chain(cut, [(m) => m.add(holder)]) : cut;
+  holder?.delete();
   if (!light || !p.wireEasyPlacement) return { result, cover: null, looseParts, wallDistance };
   const { shade: lamp, cover } = splitWireCover(result, bulb, p, reach);
   return { result: lamp, cover, looseParts, wallDistance };

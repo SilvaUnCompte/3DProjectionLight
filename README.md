@@ -74,6 +74,10 @@ A solid model needs space inside, so the app carves a **bulb cavity**, a **socke
 down (as deep as **Socket depth**, measured from the bulb), and a **wire** hole branching off at its bottom. The
 cavity size is in **Bulb**, the socket and wire ones in **Socket & wire**.
 
+In a hollow shade the socket has nothing to rest in: tick **Socket holder** to add a tube around it. It rises from the
+shade's outside, so it is always attached, and stops **Holder stop from bulb** short of the bulb. **Holder thickness**
+thickens it outward, the socket hole keeps its size, and the image cut leaves it whole.
+
 **Wire angle** picks where the cable comes out. With the socket going down: 0 is the back, 90 the right, 180 the
 front, -90 the left. With the socket going toward the wall: 0 is down, 90 left, 180 up, -90 right.
 

@@ -37,6 +37,9 @@ const params = {
   socketRadius: 15,
   socketDirection: 'wall',
   socketDepth: 35,
+  bulbHolder: false,
+  holderThickness: 2,
+  holderStop: 17.5,
   wireAngle: 0,
   wireDiameter: 8,
   wireEasyPlacement: true,
@@ -233,6 +236,7 @@ function resetParams() {
 function refreshPanel() {
   modelFolder.show(params.mode === 'light');
   cavityController.show(params.mode === 'light');
+  holderControllers.forEach((c) => c.show(params.bulbHolder));
   wiringFolder.show(params.mode === 'light');
   ringFolder.show(params.mode === 'shadow');
   wallDistanceController.show(!params.wallOnBack);
@@ -322,6 +326,11 @@ const wiringFolder = gui.addFolder('Socket & wire (mm)');
 wiringFolder.add(params, 'socketDirection', ['wall', 'down']).name('Socket toward');
 wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDepth', 0, 300, 0.1).name('Socket depth from bulb');
+wiringFolder.add(params, 'bulbHolder').name('Socket holder').onChange(refreshPanel);
+const holderControllers = [
+  wiringFolder.add(params, 'holderThickness', 0.4, 10, 0.1).name('Holder thickness'),
+  wiringFolder.add(params, 'holderStop', 0, 300, 0.1).name('Holder stop from bulb'),
+];
 wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
 wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
 wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement');
@@ -375,6 +384,8 @@ addSteppers(gui, {
   cavityRadius: 0.1,
   socketRadius: 0.1,
   socketDepth: 0.1,
+  holderThickness: 0.1,
+  holderStop: 0.1,
   wireAngle: 90,
   wireDiameter: 0.1,
   coverClearance: 0.05,

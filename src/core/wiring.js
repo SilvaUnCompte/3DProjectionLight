@@ -43,6 +43,21 @@ export function wiringHoles(bulb, p, reach) {
 }
 
 /**
+ * Tube the bulb socket rests in: same inside as the socket hole, `holderThickness` thick outward. It starts
+ * `holderStop` mm from the bulb and goes on along the socket axis to the shade's outside, so it is always attached
+ * (solid past the socket bottom). Returns null when there is no socket or no room.
+ */
+export function bulbHolder(shade, bulb, p, reach) {
+  const { axis } = wiringFrame(p);
+  const start = p.holderStop;
+  const end = extentAlong(shade, bulb, axis);
+  if (p.socketDepth <= 0 || end <= start) return null;
+  const origin = bulb.map((c, i) => c + axis[i] * start);
+  const tube = cylinderAlong(origin, axis, end - start, p.socketRadius + p.holderThickness);
+  return subtractAndDelete(tube, wiringHoles(bulb, p, reach));
+}
+
+/**
  * Splits the part of the shade under the wire hole into a cover that slides along the wire, so the wire can be laid
  * in from below. The slot is a dovetail (wider at the wire) so the cover cannot drop out.
  * @returns {{ shade, cover }} The input shade is deleted, unless there is no material under the wire (cover is null).
