@@ -71,7 +71,8 @@ feels slow, raise **Mesh simplify** a little (the base is cut flat again afterwa
 ### Make room for the bulb and its wire (light style)
 
 A solid model needs space inside, so the app carves a **bulb cavity**, a **socket** hole going toward the wall or
-down (as deep as **Socket depth**, measured from the bulb), and a **wire** hole branching off at its bottom.
+down (as deep as **Socket depth**, measured from the bulb), and a **wire** hole branching off at its bottom. The
+cavity size is in **Bulb**, the socket and wire ones in **Socket & wire**.
 
 **Wire angle** picks where the cable comes out. With the socket going down: 0 is the back, 90 the right, 180 the
 front, -90 the left. With the socket going toward the wall: 0 is down, 90 left, 180 up, -90 right.

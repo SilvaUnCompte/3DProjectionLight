@@ -232,6 +232,7 @@ function resetParams() {
 
 function refreshPanel() {
   modelFolder.show(params.mode === 'light');
+  cavityController.show(params.mode === 'light');
   wiringFolder.show(params.mode === 'light');
   ringFolder.show(params.mode === 'shadow');
   wallDistanceController.show(!params.wallOnBack);
@@ -312,10 +313,14 @@ modelFolder.add(params, 'modelScale', 0.1, 20, 0.01).name('Scale');
 modelFolder.add(params, 'meshTolerance', 0, 2, 0.05).name('Mesh simplify (mm)');
 modelFolder.add(params, 'solidBottom', 0, 50, 0.5).name('Solid bottom (mm)');
 
+const bulbFolder = gui.addFolder('Bulb');
+bulbFolder.add(params, 'bulbLumens', 10, 3000, 10).name('Light (lm)');
+['X', 'Y', 'Z'].forEach((axis) => bulbFolder.add(params, `bulb${axis}`, -200, 200, 0.5).name(`Position ${axis} (mm)`));
+const cavityController = bulbFolder.add(params, 'cavityRadius', 1, 100, 0.1).name('Cavity radius (mm)');
+
 const wiringFolder = gui.addFolder('Socket & wire (mm)');
-wiringFolder.add(params, 'cavityRadius', 1, 100, 0.1).name('Bulb cavity radius');
-wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDirection', ['wall', 'down']).name('Socket toward');
+wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDepth', 0, 300, 0.1).name('Socket depth from bulb');
 wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
 wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
@@ -330,9 +335,6 @@ ringFolder.add(params, 'bulbHeight', 10, 200, 1).name('Bulb in front of wall');
 const wallFolder = gui.addFolder('Wall (mm)');
 wallFolder.add(params, 'wallOnBack').name('Wall on shade back').onChange(refreshPanel);
 const wallDistanceController = wallFolder.add(params, 'wallDistance', 5, 2000, 1).name('Bulb → wall distance');
-const bulbFolder = gui.addFolder('Bulb');
-bulbFolder.add(params, 'bulbLumens', 10, 3000, 10).name('Light (lm)');
-['X', 'Y', 'Z'].forEach((axis) => bulbFolder.add(params, `bulb${axis}`, -200, 200, 0.5).name(`Position ${axis} (mm)`));
 // Render-only settings need no new geometry.
 const RENDER_ONLY = new Set(['bulbLumens']);
 gui.onFinishChange(({ property }) => {
