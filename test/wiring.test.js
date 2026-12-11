@@ -11,7 +11,7 @@ const params = {
   mode: 'light', wallOnBack: true, wallDistance: 40, wallWidth: 600, offsetX: 0, offsetY: 0, solidBottom: 0,
   bulbX: 0, bulbY: 0, bulbZ: 0, modelScale: 1, rotX: 0, rotY: 0, rotZ: 0, modelX: 0, modelY: 0, modelZ: 0,
   meshTolerance: 0, threshold: 0.5, invert: false, cavityRadius: 10, socketRadius: 8, socketDirection: 'down',
-  socketDepth: 20, wireAngle: 0, wireDiameter: 6, wireEasyPlacement: true, coverClearance: 0.4,
+  socketDepth: 20, wireAngle: 0, wireHole: true, wireDiameter: 6, wireEasyPlacement: true, coverClearance: 0.4,
 };
 const EPSILON = 1e-3;
 
@@ -98,4 +98,13 @@ test('socket holder keeps the socket size, stops at the holder stop and is attac
   assert.ok(volumeIn(0, p.holderStop - 0.1, outer + 1) < EPSILON, 'nothing between the bulb and the holder stop');
   assert.ok(volumeIn(p.holderStop + 0.1, 1, outer - 0.1) > 0, 'the holder starts at the holder stop');
   assert.ok(volumeIn(p.holderStop + 0.1, 1, outer + 0.1) - volumeIn(p.holderStop + 0.1, 1, outer - 0.1) > 0, 'it is thickened outward');
+});
+
+test('without the wire hole, no wire is carved and no cover is cut', async () => {
+  await initManifold();
+  const lamp = (wireHole) => buildLamp(getManifold().Manifold.cube([60, 60, 60], true), darkImage, { ...params, wireHole });
+  const [withWire, withoutWire] = [lamp(true), lamp(false)];
+
+  assert.equal(withoutWire.cover, null, 'no cover');
+  assert.ok(withoutWire.result.volume() > withWire.result.volume() + withWire.cover.volume(), 'no wire hole');
 });

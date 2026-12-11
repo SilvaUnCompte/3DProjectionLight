@@ -78,8 +78,9 @@ In a hollow shade the socket has nothing to rest in: tick **Socket holder** to a
 shade's outside, so it is always attached, and stops **Holder stop from bulb** short of the bulb. **Holder thickness**
 thickens it outward, the socket hole keeps its size, and the image cut leaves it whole.
 
-**Wire angle** picks where the cable comes out. With the socket going down: 0 is the back, 90 the right, 180 the
-front, -90 the left. With the socket going toward the wall: 0 is down, 90 left, 180 up, -90 right.
+Untick **Wire hole** if the wire leaves another way (no wire hole, no cover). **Wire angle** picks where the cable
+comes out. With the socket going down: 0 is the back, 90 the right, 180 the front, -90 the left. With the socket going
+toward the wall: 0 is down, 90 left, 180 up, -90 right.
 
 Threading a cable through a closed hole is no fun, which is what **Wire easy placement** is for. The part under the
 wire becomes a separate dovetail piece (orange in the preview): pull it out, lay the cable in its groove, slide the

@@ -23,7 +23,7 @@ export function buildLamp(model, image, p) {
   shade.delete();
   const result = holder ? chain(cut, [(m) => m.add(holder)]) : cut;
   holder?.delete();
-  if (!light || !p.wireEasyPlacement) return { result, cover: null, looseParts, wallDistance };
+  if (!light || !p.wireHole || !p.wireEasyPlacement) return { result, cover: null, looseParts, wallDistance };
   const { shade: lamp, cover } = splitWireCover(result, bulb, p, reach);
   return { result: lamp, cover, looseParts, wallDistance };
 }

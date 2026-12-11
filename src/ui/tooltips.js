@@ -21,6 +21,7 @@ export const TOOLTIPS = {
   socketDirection: 'Direction the socket hole goes from the bulb: toward the wall or down.',
   socketDepth: 'How deep the socket hole goes, measured from the bulb (mm). The wire hole starts at its bottom.',
   wireAngle: 'Direction of the wire hole, perpendicular to the socket (degrees). Socket down: 0 back, 90 right, ±180 front, -90 left. Socket toward the wall: 0 down, 90 left, ±180 up, -90 right.',
+  wireHole: 'Carves a hole for the wire, leaving the socket hole bottom sideways. Off: no wire hole and no wire cover.',
   wireDiameter: 'Diameter of the wire hole (mm).',
   wireEasyPlacement: 'Cuts the material under the wire into a dovetail cover that slides out, to lay the wire in. Exported beside the lamp.',
   coverClearance: 'Gap between the wire cover and its slot, all around (mm). Raise it if the cover is too tight to slide.',

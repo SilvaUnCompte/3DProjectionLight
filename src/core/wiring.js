@@ -27,15 +27,13 @@ function wireCenter(bulb, axis, p) {
 
 /**
  * Holes for the wiring: the bulb cavity, the socket hole going `socketDepth` mm from the bulb along the socket axis,
- * and the wire hole leaving the socket hole bottom sideways, out of the shade.
+ * and (with `wireHole`) the wire hole leaving the socket hole bottom sideways, out of the shade.
  */
 export function wiringHoles(bulb, p, reach) {
   const { Manifold } = getManifold();
   const { axis, wire } = wiringFrame(p);
-  const parts = [
-    chain(Manifold.sphere(p.cavityRadius, 64), [(m) => m.translate(bulb)]),
-    cylinderAlong(wireCenter(bulb, axis, p), wire, reach, wireRadius(p)),
-  ];
+  const parts = [chain(Manifold.sphere(p.cavityRadius, 64), [(m) => m.translate(bulb)])];
+  if (p.wireHole) parts.push(cylinderAlong(wireCenter(bulb, axis, p), wire, reach, wireRadius(p)));
   if (p.socketDepth > 0) parts.push(cylinderAlong(bulb, axis, p.socketDepth, p.socketRadius));
   const holes = Manifold.union(parts);
   parts.forEach((m) => m.delete());

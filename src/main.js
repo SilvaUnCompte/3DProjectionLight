@@ -41,6 +41,7 @@ const params = {
   bulbHolder: false,
   holderThickness: 2,
   holderStop: 17.5,
+  wireHole: true,
   wireAngle: 0,
   wireDiameter: 8,
   wireEasyPlacement: true,
@@ -331,11 +332,12 @@ toggles.link(wiringFolder.add(params, 'bulbHolder').name('Socket holder'), [
   wiringFolder.add(params, 'holderThickness', 0.4, 10, 0.1).name('Holder thickness'),
   wiringFolder.add(params, 'holderStop', 0, 300, 0.1).name('Holder stop from bulb'),
 ]);
-wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
-wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
-toggles.link(wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement'), [
-  wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance'),
-]);
+const wireHoleCheckbox = wiringFolder.add(params, 'wireHole').name('Wire hole');
+const wireAngleController = wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
+const wireDiameterController = wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
+const easyPlacementCheckbox = wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement');
+toggles.link(wireHoleCheckbox, [wireAngleController, wireDiameterController, easyPlacementCheckbox]);
+toggles.link(easyPlacementCheckbox, [wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance')]);
 
 const ringFolder = gui.addFolder('Ring (mm)').hide();
 ringFolder.add(params, 'ringRadius', 20, 200, 1).name('Radius');
