@@ -9,6 +9,7 @@ import { loadImageGray } from './core/imageMask.js';
 import { addSteppers } from './ui/steppers.js';
 import { addTooltips } from './ui/tooltips.js';
 import { History } from './ui/history.js';
+import { Toggles } from './ui/toggles.js';
 import './ui/style.css';
 
 // Each style has its own setup: 'light' cuts a given shade pressed against the wall,
@@ -236,10 +237,9 @@ function resetParams() {
 function refreshPanel() {
   modelFolder.show(params.mode === 'light');
   cavityController.show(params.mode === 'light');
-  holderControllers.forEach((c) => c.show(params.bulbHolder));
   wiringFolder.show(params.mode === 'light');
   ringFolder.show(params.mode === 'shadow');
-  wallDistanceController.show(!params.wallOnBack);
+  toggles.refresh();
   gui.controllersRecursive().forEach((c) => c.updateDisplay());
 }
 
@@ -299,6 +299,7 @@ function pickFile(accept, onFile) {
 
 // --- UI
 const gui = new GUI({ title: 'Projection light' });
+const toggles = new Toggles();
 gui.add(params, 'mode', Object.keys(MODES)).name('Style').onChange(setMode);
 const imageFolder = gui.addFolder('Image');
 imageFolder.add(actions, 'loadImage').name('Load image…');
@@ -326,15 +327,15 @@ const wiringFolder = gui.addFolder('Socket & wire (mm)');
 wiringFolder.add(params, 'socketDirection', ['wall', 'down']).name('Socket toward');
 wiringFolder.add(params, 'socketRadius', 0, 50, 0.1).name('Socket radius');
 wiringFolder.add(params, 'socketDepth', 0, 300, 0.1).name('Socket depth from bulb');
-wiringFolder.add(params, 'bulbHolder').name('Socket holder').onChange(refreshPanel);
-const holderControllers = [
+toggles.link(wiringFolder.add(params, 'bulbHolder').name('Socket holder'), [
   wiringFolder.add(params, 'holderThickness', 0.4, 10, 0.1).name('Holder thickness'),
   wiringFolder.add(params, 'holderStop', 0, 300, 0.1).name('Holder stop from bulb'),
-];
+]);
 wiringFolder.add(params, 'wireAngle', -180, 180, 1).name('Wire angle (°)');
 wiringFolder.add(params, 'wireDiameter', 1, 40, 0.1).name('Wire diameter');
-wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement');
-wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance');
+toggles.link(wiringFolder.add(params, 'wireEasyPlacement').name('Wire easy placement'), [
+  wiringFolder.add(params, 'coverClearance', 0, 1, 0.05).name('Cover clearance'),
+]);
 
 const ringFolder = gui.addFolder('Ring (mm)').hide();
 ringFolder.add(params, 'ringRadius', 20, 200, 1).name('Radius');
@@ -342,8 +343,9 @@ ringFolder.add(params, 'ringThickness', 0.8, 5, 0.1).name('Thickness');
 ringFolder.add(params, 'bulbHeight', 10, 200, 1).name('Bulb in front of wall');
 
 const wallFolder = gui.addFolder('Wall (mm)');
-wallFolder.add(params, 'wallOnBack').name('Wall on shade back').onChange(refreshPanel);
+const wallOnBackCheckbox = wallFolder.add(params, 'wallOnBack').name('Wall on shade back');
 const wallDistanceController = wallFolder.add(params, 'wallDistance', 5, 2000, 1).name('Bulb → wall distance');
+toggles.link(wallOnBackCheckbox, [wallDistanceController], { whenChecked: false });
 // Render-only settings need no new geometry.
 const RENDER_ONLY = new Set(['bulbLumens']);
 gui.onFinishChange(({ property }) => {

@@ -59,7 +59,9 @@ body .lil-gui .lil-gui > .lil-title {
   letter-spacing: 0.08em;
 }
 
-body .lil-gui .lil-controller { padding: 0 10px; }
+/* Options switched by a checkbox are indented under it (--depth is set by ui/toggles.js). */
+body .lil-gui .lil-controller { padding: 0 10px 0 calc(10px + var(--depth, 0) * 14px); }
+body .lil-gui .lil-controller.lil-boolean > .lil-name { font-weight: 700; }
 body .lil-gui .lil-controller.lil-function button { border-radius: var(--widget-border-radius); }
 body .lil-gui .lil-controller.primary button { background: var(--accent); color: #1a1a1a; font-weight: 600; }
 body .lil-gui .lil-controller.primary button:hover { filter: brightness(1.1); }
